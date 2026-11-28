@@ -79,3 +79,26 @@ body {
 .site-footer__note {
   color: var(--color-neutral-solid-gray-700, #4d4d4d);
 }
+
+/* ドロワーのアニメーション（DADS開発方針に従い、低減モードでは無効化する）
+   DADSコンポーネント自体は改変せず、共通レイヤー側でのみ動きを足す。 */
+@keyframes site-drawer-in {
+  from { transform: translateX(100%); }
+  to { transform: translateX(0); }
+}
+@keyframes site-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.dads-drawer[open] {
+  animation: site-drawer-in 0.25s ease-out;
+}
+.dads-drawer[open]::backdrop {
+  animation: site-fade-in 0.25s ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .dads-drawer[open],
+  .dads-drawer[open]::backdrop {
+    animation: none;
+  }
+}
