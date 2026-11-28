@@ -12,8 +12,8 @@ const NAV_MAIN = [
 ];
 /* サブナビ: サイト情報系（ドロワーでは下部に寄せる） */
 const NAV_SUB = [
-  { href: '/about', label: 'このサイトについて' },
-  { href: '/privacy', label: 'プライバシーポリシー' },
+  { href: '/about', label: '利用規約' },
+  { href: '/privacy', label: '個人情報保護指針' },
 ];
 const NAV_ITEMS = [...NAV_MAIN, ...NAV_SUB];
 
