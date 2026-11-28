@@ -1,0 +1,16 @@
+/* サイト共通デザイン（全ページ共通で読み込む）
+   DADS のアセットは改変せず、ブランド調整はこのファイルのトークン上書きで行う。
+   このファイルを書き換えれば、全ページの見た目が一斉に変わる。 */
+@import url('https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;500;700;800&display=swap');
+
+:root {
+  /* 丸ゴシック: M PLUS Rounded 1c (SIL Open Font License 1.1) */
+  --font-family-sans: "M PLUS Rounded 1c", "Noto Sans JP", sans-serif;
+}
+
+body {
+  font-family: var(--font-family-sans);
+  color: var(--color-neutral-solid-gray-900);
+  line-height: 1.7;
+  margin: 2rem 1rem;
+}
