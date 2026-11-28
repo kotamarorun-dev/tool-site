@@ -162,3 +162,32 @@ body {
   --color-primitive-blue-1100: #313d1b;
   --color-primitive-blue-1200: #252d14;
 }
+
+/* ドロワーの2層構造: メインナビ（上）＋サブナビ（下部に寄せる） */
+.site-drawer-inner {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+}
+.site-drawer-sub {
+  margin-top: auto;
+}
+.site-drawer-nav--sub {
+  border-top: 1px solid var(--color-neutral-solid-gray-300, #c8c8c8);
+  padding-top: 0.5rem;
+  font-size: 0.875rem;
+}
+.site-drawer-nav--sub li {
+  border-bottom: 0;
+}
+.site-drawer-nav a:visited {
+  color: var(--color-neutral-solid-gray-900);
+}
+
+/* フッターのリンク色をキーカラー（モス）に統一する */
+.site-footer a {
+  color: var(--color-primitive-blue-1000);
+}
+.site-footer a:visited {
+  color: var(--color-primitive-blue-1000);
+}

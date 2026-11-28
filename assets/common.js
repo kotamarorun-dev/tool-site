@@ -6,11 +6,16 @@
 
 const SITE_NAME = 'ツール詰め合わせ';
 
-const NAV_ITEMS = [
+/* メインナビ: トップ＋ツール一覧（ツールはここに追加していく） */
+const NAV_MAIN = [
   { href: '/', label: 'トップ' },
+];
+/* サブナビ: サイト情報系（ドロワーでは下部に寄せる） */
+const NAV_SUB = [
   { href: '/about', label: 'このサイトについて' },
   { href: '/privacy', label: 'プライバシーポリシー' },
 ];
+const NAV_ITEMS = [...NAV_MAIN, ...NAV_SUB];
 
 const ICON_MENU =
   '<svg class="dads-hamburger-menu-button__icon" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18V16H21V18H3ZM3 13V11H21V13H3ZM3 8V6H21V8H3Z" fill="currentcolor"/></svg>';
@@ -20,11 +25,16 @@ const ICON_CLOSE =
 class SiteHeader extends HTMLElement {
   connectedCallback() {
     const current = location.pathname;
-    const links = NAV_ITEMS.map((item) => {
-      const isCurrent =
-        item.href === current || (item.href === '/' && current === '/index.html');
-      return `<li><a href="${item.href}"${isCurrent ? ' aria-current="page"' : ''}>${item.label}</a></li>`;
-    }).join('');
+    const renderLinks = (items) =>
+      items
+        .map((item) => {
+          const isCurrent =
+            item.href === current || (item.href === '/' && current === '/index.html');
+          return `<li><a href="${item.href}"${isCurrent ? ' aria-current="page"' : ''}>${item.label}</a></li>`;
+        })
+        .join('');
+    const links = renderLinks(NAV_MAIN);
+    const subLinks = renderLinks(NAV_SUB);
     this.innerHTML = `
 <header class="site-header">
   <p class="site-header__title"><a href="/">${SITE_NAME}</a></p>
@@ -42,9 +52,14 @@ class SiteHeader extends HTMLElement {
     </button>
   </div>
   <div class="dads-drawer__body">
-    <nav aria-label="サイト内メニュー">
-      <ul class="site-drawer-nav">${links}</ul>
-    </nav>
+    <div class="site-drawer-inner">
+      <nav aria-label="サイト内メニュー">
+        <ul class="site-drawer-nav">${links}</ul>
+      </nav>
+      <nav class="site-drawer-sub" aria-label="サイト情報メニュー">
+        <ul class="site-drawer-nav site-drawer-nav--sub">${subLinks}</ul>
+      </nav>
+    </div>
   </div>
 </dialog>`;
 
