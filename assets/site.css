@@ -140,3 +140,25 @@ body {
     animation: none;
   }
 }
+
+/* ローカルデザインシステム: キーカラーをモスグリーン（黄寄り）へ変更
+   DADSの設計に従い、DADS本体のファイルは改変せず、共通レイヤーで
+   プリミティブブルーのスケールをモススケールに差し替える。
+   --color-key-* はブルーへのエイリアスのため自動で追従する。
+   セマンティックカラー（成功・エラー等）は意味の結びつきを変えないため対象外。
+   中心色 900 = #4B5D2A（白とのコントラスト 7.25:1、WCAG AA 4.5:1 を満たす） */
+:root {
+  --color-primitive-blue-50: #f4f6ec;
+  --color-primitive-blue-100: #e6ebd3;
+  --color-primitive-blue-200: #d2dcb4;
+  --color-primitive-blue-300: #b7c78e;
+  --color-primitive-blue-400: #9caf6c;
+  --color-primitive-blue-500: #829a4e;
+  --color-primitive-blue-600: #6c8439;
+  --color-primitive-blue-700: #5a7030;
+  --color-primitive-blue-800: #52652c;
+  --color-primitive-blue-900: #4b5d2a;
+  --color-primitive-blue-1000: #3e4c22;
+  --color-primitive-blue-1100: #313d1b;
+  --color-primitive-blue-1200: #252d14;
+}
