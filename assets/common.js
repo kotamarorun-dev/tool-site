@@ -8,8 +8,8 @@ const SITE_NAME = 'ツール詰め合わせ';
 
 const NAV_ITEMS = [
   { href: '/', label: 'トップ' },
-  { href: '/about.html', label: 'このサイトについて' },
-  { href: '/privacy.html', label: 'プライバシーポリシー' },
+  { href: '/about', label: 'このサイトについて' },
+  { href: '/privacy', label: 'プライバシーポリシー' },
 ];
 
 const ICON_MENU =
