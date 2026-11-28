@@ -2,8 +2,8 @@
    DADS のアセットは改変せず、ブランド調整はこのファイルのトークン上書きで行う。
    このファイルを書き換えれば、全ページの見た目が一斉に変わる。 */
 :root {
-  /* 丸ゴシック: M PLUS Rounded 1c (SIL Open Font License 1.1) */
-  --font-family-sans: "M PLUS Rounded 1c", "Noto Sans JP", sans-serif;
+  /* フォント指定なし: クライアント（端末・ブラウザ）の標準フォントに依存する */
+  --font-family-sans: sans-serif;
 }
 
 body {
