@@ -10,7 +10,7 @@
 
 - `global.css` — デザイントークン（色・フォント・エレベーション等の CSS カスタムプロパティ）。全ページで最初に読み込む。
 - `components/<name>/` — コンポーネントごとの `.css` / `.html`（使用例）/ `.js`（必要なもののみ）。
-  取り込み済み: accordion, breadcrumb, button, card, checkbox, chip-label, description-list, disclosure, divider, file-upload, form-control-label, heading, input-text, link, list, notice-block, radio, search-box, select, switch, table, textarea
+  取り込み済み（追加で hamburger-menu-button, drawer も）: accordion, breadcrumb, button, card, checkbox, chip-label, description-list, disclosure, divider, file-upload, form-control-label, heading, input-text, link, list, notice-block, radio, search-box, select, switch, table, textarea
 
 ## 使い方
 
