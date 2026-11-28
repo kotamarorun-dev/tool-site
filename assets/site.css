@@ -102,3 +102,25 @@ body {
     animation: none;
   }
 }
+
+/* ドロワーを閉じるときのアニメーション（common.js が .is-closing を付けて制御） */
+@keyframes site-drawer-out {
+  from { transform: translateX(0); }
+  to { transform: translateX(100%); }
+}
+@keyframes site-fade-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+.dads-drawer.is-closing {
+  animation: site-drawer-out 0.2s ease-in;
+}
+.dads-drawer.is-closing::backdrop {
+  animation: site-fade-out 0.2s ease-in;
+}
+@media (prefers-reduced-motion: reduce) {
+  .dads-drawer.is-closing,
+  .dads-drawer.is-closing::backdrop {
+    animation: none;
+  }
+}

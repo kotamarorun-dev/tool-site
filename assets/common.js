@@ -50,19 +50,40 @@ class SiteHeader extends HTMLElement {
 
     this._drawer = this.querySelector('#site-drawer');
     this._onOpen = () => this._drawer.showModal();
-    this._onClose = () => this._drawer.close();
+    this._closeAnimated = () => {
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        this._drawer.close();
+        return;
+      }
+      this._drawer.classList.add('is-closing');
+      this._drawer.addEventListener(
+        'animationend',
+        () => {
+          this._drawer.classList.remove('is-closing');
+          this._drawer.close();
+        },
+        { once: true },
+      );
+    };
+    this._onClose = () => this._closeAnimated();
     this._onBackdrop = (event) => {
-      if (event.target === this._drawer) this._drawer.close();
+      if (event.target === this._drawer) this._closeAnimated();
+    };
+    this._onCancel = (event) => {
+      event.preventDefault();
+      this._closeAnimated();
     };
     this.querySelector('[data-menu-open]').addEventListener('click', this._onOpen);
     this.querySelector('[data-menu-close]').addEventListener('click', this._onClose);
     this._drawer.addEventListener('click', this._onBackdrop);
+    this._drawer.addEventListener('cancel', this._onCancel);
   }
 
   disconnectedCallback() {
     this.querySelector('[data-menu-open]')?.removeEventListener('click', this._onOpen);
     this.querySelector('[data-menu-close]')?.removeEventListener('click', this._onClose);
     this._drawer?.removeEventListener('click', this._onBackdrop);
+    this._drawer?.removeEventListener('cancel', this._onCancel);
   }
 }
 
