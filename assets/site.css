@@ -124,3 +124,21 @@ body {
     animation: none;
   }
 }
+
+/* ページ遷移アニメーション（View Transitions / クロスドキュメント）
+   対応ブラウザではページ間がクロスフェードし、未対応ブラウザでは通常遷移になる。
+   低減モードでは無効化する。 */
+@view-transition {
+  navigation: auto;
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.28s;
+  animation-timing-function: ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none;
+  }
+}
