@@ -107,7 +107,7 @@ class SiteHeader extends HTMLElement {
 class SiteFooter extends HTMLElement {
   connectedCallback() {
     const fCurrent = location.pathname;
-    const links = NAV_ITEMS.map(
+    const links = NAV_SUB.map(
       (item) => `<li><a href="${item.href}"${item.href === fCurrent || (item.href === '/' && fCurrent === '/index.html') ? ' aria-current="page"' : ''}>${item.label}</a></li>`,
     ).join('');
     this.innerHTML = `

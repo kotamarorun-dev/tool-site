@@ -21,7 +21,16 @@
 .ic-drop.is-over { border-color: var(--color-primitive-blue-900); background: var(--color-primitive-blue-50); }
 .ic-drop.has-files { border-color: var(--color-primitive-blue-900); border-style: solid; background: var(--color-primitive-blue-50); }
 #dropStatus { font-weight: 700; color: var(--color-primitive-blue-1000); }
-.ic-controls { display: flex; gap: 1.25rem; flex-wrap: wrap; align-items: end; margin: 1rem 0; }
+@media (max-width: 480px) {
+  .ic-drop { padding: 1rem; }
+  .ic-drop p { margin: 0.5rem 0; }
+  .ic-item { flex-wrap: wrap; }
+  .ic-meta { flex: 1 1 12rem; }
+  .ic-rename input { min-width: 8rem; }
+}
+.ic-controls { display: flex; gap: 1.25rem; flex-wrap: wrap; align-items: end; margin: 1rem 0 0; }
+.ic-actions { display: flex; gap: 0.75rem; align-items: center; flex-wrap: wrap; margin: 0.75rem 0 1rem; }
+#quality { accent-color: var(--color-primitive-blue-900); }
 .ic-controls label { font-weight: 700; display: block; margin-bottom: 0.25rem; }
 .ic-list { list-style: none; padding: 0; margin: 1rem 0; display: grid; gap: 0.75rem; }
 .ic-item { display: flex; gap: 0.75rem; align-items: center; border: 1px solid var(--color-neutral-solid-gray-300, #c8c8c8); border-radius: 0.5rem; padding: 0.5rem 0.75rem; min-width: 0; }
@@ -53,9 +62,9 @@
 
 <div class="ic-drop" id="drop">
 <p>ここに画像をドラッグ＆ドロップ、または</p>
-<button type="button" class="dads-button" data-size="md" data-type="solid-fill" id="pickBtn" style="margin-inline:auto">画像を選ぶ</button>
+<button type="button" class="dads-button" data-size="md" id="pickBtn" data-type="outline" style="margin-inline:auto">画像を選ぶ</button>
 <input type="file" id="fileInput" accept="image/jpeg,image/png,image/webp" multiple hidden>
-<p>対応形式：JPG / PNG / WebP（複数選択可）</p>
+<p>対応形式：JPG / PNG / WebP <span style="white-space:nowrap">（複数選択可）</span></p>
 <p id="dropStatus" role="status"></p>
 </div>
 
@@ -74,10 +83,10 @@
 <option value="image/png">PNGにする</option>
 </select>
 </div>
-<div>
+</div>
+<div class="ic-actions">
 <button type="button" class="dads-button" data-size="md" data-type="solid-fill" id="runBtn" disabled>圧縮する</button>
 <button type="button" class="dads-button" data-size="md" data-type="text" id="clearBtn" disabled>すべてクリア</button>
-</div>
 </div>
 
 <p id="skipNote" role="status"></p>
