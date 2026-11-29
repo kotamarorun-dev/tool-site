@@ -120,3 +120,90 @@ class SiteFooter extends HTMLElement {
 
 customElements.define('site-header', SiteHeader);
 customElements.define('site-footer', SiteFooter);
+
+// ===== 共通部品: 処理中プログレス =====
+// 使い方: ToolProgress.show('処理中…'); ToolProgress.set(0.5); ToolProgress.hide();
+// set(null) で不確定（スピナー）表示。
+const ToolProgress = (() => {
+  let el = null, barEl = null, labelEl = null;
+  function ensure() {
+    if (el) return;
+    el = document.createElement('div');
+    el.className = 'tool-progress';
+    el.setAttribute('role', 'status');
+    el.setAttribute('aria-live', 'polite');
+    el.hidden = true;
+    el.innerHTML = '<div class="tool-progress__box">' +
+      '<div class="tool-progress__spinner" aria-hidden="true"></div>' +
+      '<p class="tool-progress__label"></p>' +
+      '<div class="tool-progress__track"><div class="tool-progress__bar"></div></div>' +
+      '</div>';
+    document.body.appendChild(el);
+    barEl = el.querySelector('.tool-progress__bar');
+    labelEl = el.querySelector('.tool-progress__label');
+  }
+  return {
+    show(label) { ensure(); labelEl.textContent = label || '処理中…'; el.hidden = false; },
+    set(ratio) {
+      ensure();
+      if (ratio === null || ratio === undefined) { el.classList.add('is-indeterminate'); barEl.style.width = ''; }
+      else { el.classList.remove('is-indeterminate'); barEl.style.width = Math.round(Math.max(0, Math.min(1, ratio)) * 100) + '%'; }
+    },
+    hide() { if (el) el.hidden = true; }
+  };
+})();
+window.ToolProgress = ToolProgress;
+
+// ===== 共通部品: フィードバック（上手く動いた／動かなかった） =====
+// 使い方: ツールページに <tool-feedback></tool-feedback> を置くだけ（data-tool 属性で識別子を上書き可）。
+// ツール側でエラーが起きたら window.reportToolError('内容') を呼ぶと、「動かなかった」送信時に添付される。
+let lastToolError = '';
+window.reportToolError = (msg) => { lastToolError = String(msg || '').slice(0, 200); };
+
+class ToolFeedback extends HTMLElement {
+  connectedCallback() {
+    const tool = this.getAttribute('data-tool') || location.pathname.replace(/^\/|\/$/g, '') || 'index';
+    const key = 'tool-fb:' + tool;
+    this.innerHTML = '';
+    const wrap = document.createElement('div');
+    wrap.className = 'tool-feedback';
+    if (localStorage.getItem(key)) {
+      wrap.innerHTML = '<p class="tool-feedback__thanks">フィードバックありがとうございました。</p>';
+      this.appendChild(wrap);
+      return;
+    }
+    const q = document.createElement('p');
+    q.className = 'tool-feedback__q';
+    q.textContent = 'このツールは上手く動きましたか？';
+    const btns = document.createElement('div');
+    btns.className = 'tool-feedback__btns';
+    const mk = (label, result, cls) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'dads-button';
+      b.dataset.size = 'md';
+      b.dataset.type = cls;
+      b.textContent = label;
+      b.addEventListener('click', async () => {
+        btns.querySelectorAll('button').forEach(x => x.disabled = true);
+        try {
+          await fetch('/api/feedback', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ tool, result, detail: result === 'ng' ? lastToolError : '' }),
+            keepalive: true
+          });
+        } catch (e) { /* 送信に失敗しても利用者の操作は妨げない */ }
+        localStorage.setItem(key, result);
+        wrap.innerHTML = '<p class="tool-feedback__thanks">フィードバックありがとうございました。</p>';
+      });
+      return b;
+    };
+    btns.appendChild(mk('上手く動いた', 'ok', 'solid-fill'));
+    btns.appendChild(mk('動かなかった', 'ng', 'outline'));
+    wrap.appendChild(q);
+    wrap.appendChild(btns);
+    this.appendChild(wrap);
+  }
+}
+customElements.define('tool-feedback', ToolFeedback);
