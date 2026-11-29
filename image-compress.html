@@ -37,7 +37,7 @@
 
 <div class="ic-drop" id="drop">
 <p>ここに画像をドラッグ＆ドロップ、または</p>
-<label class="dads-button" data-size="md" data-type="solid-fill" for="fileInput" style="cursor:pointer">画像を選ぶ</label>
+<button type="button" class="dads-button" data-size="md" data-type="solid-fill" id="pickBtn" style="margin-inline:auto">画像を選ぶ</button>
 <input type="file" id="fileInput" accept="image/jpeg,image/png,image/webp" multiple hidden>
 <p>対応形式：JPG / PNG / WebP（複数選択可）</p>
 </div>
@@ -47,6 +47,7 @@
 <label for="quality">画質（圧縮の強さ）: <span id="qVal">80</span></label>
 <input type="range" id="quality" min="10" max="100" step="5" value="80">
 </div>
+<p id="pngNote" hidden>PNGでは画質指定は効きません（無劣化）。写真をPNGにすると、元より大きくなることがあります。</p>
 <div>
 <label for="format">出力形式</label>
 <select id="format" class="dads-select">
@@ -58,14 +59,16 @@
 </div>
 <div>
 <button type="button" class="dads-button" data-size="md" data-type="solid-fill" id="runBtn" disabled>圧縮する</button>
+<button type="button" class="dads-button" data-size="md" data-type="text" id="clearBtn" disabled>すべてクリア</button>
 </div>
 </div>
 
+<p id="skipNote" role="status"></p>
 <ul class="ic-list" id="list"></ul>
 
 <h2>このツールでできること</h2>
 <p>写真やスクリーンショットなど、複数の画像ファイルの容量を一度に小さくできます。画質（圧縮の強さ）をスライダーで調整でき、圧縮前後のファイルサイズと削減率がその場で確認できます。SNSやフリマアプリへの投稿、応募フォームの容量制限（5MB以下など）で困ったときに、その場で対処できます。</p>
-<p>すべての処理はお使いのブラウザの中で行われます。画像がインターネット上に送信されることはありません。</p>
+<p>すべての処理はお使いのブラウザの中で行われます。画像がインターネット上に送信されることはありません。また、圧縮後の画像からは、撮影日時や位置情報などのEXIF情報が取り除かれます。</p>
 
 <h2>使い方</h2>
 <ol>
@@ -79,7 +82,9 @@
 <h3>画像がサーバーに送られることはありますか？</h3>
 <p>ありません。圧縮はすべてブラウザの中で処理され、ファイルが端末の外に出ることはありません。</p>
 <h3>PNGを圧縮しても小さくなりません</h3>
-<p>PNGは形式の性質上、画質スライダーが効きません。大きく減らしたい場合は、出力形式をJPGまたはWebPに変えてみてください（写真はJPG、イラストやロゴはWebPが向いています）。</p>
+<p>PNGは形式の性質上、画質スライダーが効きません。また、写真をPNGで保存すると、元のJPGより大きくなることがあります。大きく減らしたい場合は、出力形式をJPGまたはWebPに変えてみてください（写真はJPG、イラストやロゴはWebPが向いています）。</p>
+<h3>位置情報（EXIF）はどうなりますか？</h3>
+<p>圧縮後の画像からは、撮影日時・カメラ機種・GPS位置情報などのEXIF情報が取り除かれます。SNSなどに上げる前に位置情報を消したい場合にも使えます。</p>
 <h3>圧縮したら画質は落ちますか？</h3>
 <p>JPG・WebPでは画質の数値を下げるほど容量が減る代わりに画質も下がります。80前後が容量と見た目のバランスが良い目安です。PNGは無劣化のため画質は落ちません。</p>
 
@@ -100,10 +105,18 @@ function fmt(n) {
   return n + ' B';
 }
 function addFiles(fl) {
+  let skipped = 0;
   for (const f of fl) {
-    if (!/^image\/(jpeg|png|webp)$/.test(f.type)) continue;
-    files.push({ file: f, url: URL.createObjectURL(f), out: null });
+    if (!/^image\/(jpeg|png|webp)$/.test(f.type)) { skipped++; continue; }
+    files.push({ file: f, url: URL.createObjectURL(f), out: null, outUrl: null });
   }
+  document.getElementById('skipNote').textContent = skipped
+    ? skipped + '件は対応形式（JPG/PNG/WebP）ではないため追加できませんでした。HEIC形式の写真は、端末の設定でJPGに変換してからお試しください。'
+    : '';
+  render();
+}
+function clearResults() {
+  files.forEach(it => { if (it.outUrl) URL.revokeObjectURL(it.outUrl); it.out = null; it.outUrl = null; });
   render();
 }
 function render() {
@@ -140,12 +153,42 @@ function render() {
       a.download = it.outName;
       li.appendChild(a);
     }
+    const rm = document.createElement('button');
+    rm.type = 'button';
+    rm.className = 'dads-button';
+    rm.dataset.size = 'sm'; rm.dataset.type = 'text';
+    rm.textContent = '削除';
+    rm.setAttribute('aria-label', it.file.name + ' を削除');
+    rm.addEventListener('click', () => {
+      URL.revokeObjectURL(it.url);
+      if (it.outUrl) URL.revokeObjectURL(it.outUrl);
+      files.splice(i, 1);
+      render();
+    });
+    li.appendChild(rm);
     listEl.appendChild(li);
   });
   runBtn.disabled = files.length === 0;
+  document.getElementById('clearBtn').disabled = files.length === 0;
 }
 const input = document.getElementById('fileInput');
 input.addEventListener('change', () => { addFiles(input.files); input.value = ''; });
+document.getElementById('pickBtn').addEventListener('click', () => input.click());
+document.getElementById('clearBtn').addEventListener('click', () => {
+  files.forEach(it => { URL.revokeObjectURL(it.url); if (it.outUrl) URL.revokeObjectURL(it.outUrl); });
+  files.length = 0;
+  document.getElementById('skipNote').textContent = '';
+  render();
+});
+const formatEl = document.getElementById('format');
+function updatePngNote() {
+  const isPng = formatEl.value === 'image/png';
+  qEl.disabled = isPng;
+  document.getElementById('pngNote').hidden = !isPng;
+}
+formatEl.addEventListener('change', () => { updatePngNote(); clearResults(); });
+qEl.addEventListener('change', clearResults);
+updatePngNote();
 const drop = document.getElementById('drop');
 ['dragover', 'dragenter'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add('is-over'); }));
 ['dragleave', 'drop'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove('is-over'); }));
@@ -163,6 +206,7 @@ async function compressOne(it, quality, formatSel) {
   bmp.close && bmp.close();
   const blob = await new Promise(res => canvas.toBlob(res, outType, outType === 'image/png' ? undefined : quality));
   if (!blob) throw new Error('変換に失敗しました: ' + it.file.name);
+  if (it.outUrl) URL.revokeObjectURL(it.outUrl);
   it.out = blob;
   it.outUrl = URL.createObjectURL(blob);
   const base = it.file.name.replace(/\.[^.]+$/, '');

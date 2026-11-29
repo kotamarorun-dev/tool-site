@@ -72,14 +72,15 @@ class SiteHeader extends HTMLElement {
         return;
       }
       this._drawer.classList.add('is-closing');
-      this._drawer.addEventListener(
-        'animationend',
-        () => {
-          this._drawer.classList.remove('is-closing');
-          this._drawer.close();
-        },
-        { once: true },
-      );
+      let done = false;
+      const finish = () => {
+        if (done) return;
+        done = true;
+        this._drawer.classList.remove('is-closing');
+        if (this._drawer.open) this._drawer.close();
+      };
+      this._drawer.addEventListener('animationend', finish, { once: true });
+      setTimeout(finish, 400);
     };
     this._onClose = () => this._closeAnimated();
     this._onBackdrop = (event) => {
@@ -105,15 +106,16 @@ class SiteHeader extends HTMLElement {
 
 class SiteFooter extends HTMLElement {
   connectedCallback() {
+    const fCurrent = location.pathname;
     const links = NAV_ITEMS.map(
-      (item) => `<li><a href="${item.href}">${item.label}</a></li>`,
+      (item) => `<li><a href="${item.href}"${item.href === fCurrent || (item.href === '/' && fCurrent === '/index.html') ? ' aria-current="page"' : ''}>${item.label}</a></li>`,
     ).join('');
     this.innerHTML = `
 <footer class="site-footer">
   <nav aria-label="フッターメニュー">
     <ul>${links}</ul>
   </nav>
-  <p class="site-footer__note">このサイトのツールはブラウザの中で処理が完結します。アップロードしたファイルがサーバーに送られることはありません。</p>
+  <p class="site-footer__note">このサイトのツールはブラウザの中で処理が完結します。選択したファイルがサーバーへ送信されることはありません。</p>
   <p class="site-footer__copy">&copy; ${new Date().getFullYear()} ${SITE_NAME}</p>
 </footer>`;
   }
@@ -144,13 +146,13 @@ const ToolProgress = (() => {
     labelEl = el.querySelector('.tool-progress__label');
   }
   return {
-    show(label) { ensure(); labelEl.textContent = label || '処理中…'; el.hidden = false; },
+    show(label) { ensure(); labelEl.textContent = label || '処理中…'; el.hidden = false; document.querySelectorAll('body > *:not(.tool-progress):not(script)').forEach(n => { n.inert = true; }); },
     set(ratio) {
       ensure();
       if (ratio === null || ratio === undefined) { el.classList.add('is-indeterminate'); barEl.style.width = ''; }
       else { el.classList.remove('is-indeterminate'); barEl.style.width = Math.round(Math.max(0, Math.min(1, ratio)) * 100) + '%'; }
     },
-    hide() { if (el) el.hidden = true; }
+    hide() { if (el) el.hidden = true; document.querySelectorAll('body > *[inert]').forEach(n => { n.inert = false; }); }
   };
 })();
 window.ToolProgress = ToolProgress;
