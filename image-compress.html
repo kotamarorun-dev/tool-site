@@ -19,6 +19,8 @@
 <style>
 .ic-drop { border: 2px dashed var(--color-neutral-solid-gray-400, #999); border-radius: 0.75rem; padding: 1.25rem; text-align: center; }
 .ic-drop.is-over { border-color: var(--color-primitive-blue-900); background: var(--color-primitive-blue-50); }
+.ic-drop.has-files { border-color: var(--color-primitive-blue-900); border-style: solid; background: var(--color-primitive-blue-50); }
+#dropStatus { font-weight: 700; color: var(--color-primitive-blue-1000); }
 .ic-controls { display: flex; gap: 1.25rem; flex-wrap: wrap; align-items: end; margin: 1rem 0; }
 .ic-controls label { font-weight: 700; display: block; margin-bottom: 0.25rem; }
 .ic-list { list-style: none; padding: 0; margin: 1rem 0; display: grid; gap: 0.75rem; }
@@ -28,6 +30,16 @@
 .ic-item .ic-name { font-weight: 700; word-break: break-all; }
 .ic-reduced { color: var(--color-primitive-blue-1000); font-weight: 700; }
 .ic-grew { color: var(--color-semantic-error, #b02a2a); font-weight: 700; }
+.ic-thumb { padding: 0; border: 0; background: none; cursor: pointer; flex-shrink: 0; }
+.ic-thumb img { display: block; }
+.ic-rename { display: flex; align-items: center; gap: 0.25rem; margin-top: 0.25rem; font-size: 0.875rem; }
+.ic-rename input { flex: 1; min-width: 0; padding: 0.3rem 0.5rem; border: 1px solid var(--color-neutral-solid-gray-500, #7a7a7a); border-radius: 0.375rem; font: inherit; }
+.ic-preview { border: 0; border-radius: 0.75rem; padding: 1rem; max-width: 94vw; width: 44rem; }
+.ic-preview::backdrop { background: rgba(0,0,0,0.5); }
+.ic-preview figure { margin: 0 0 1rem; }
+.ic-preview img { max-width: 100%; max-height: 55vh; display: block; margin-inline: auto; }
+.ic-preview figcaption { text-align: center; font-weight: 700; margin-bottom: 0.25rem; }
+.ic-preview__close { display: flex; justify-content: flex-end; }
 </style>
 </head>
 <body>
@@ -41,6 +53,7 @@
 <button type="button" class="dads-button" data-size="md" data-type="solid-fill" id="pickBtn" style="margin-inline:auto">画像を選ぶ</button>
 <input type="file" id="fileInput" accept="image/jpeg,image/png,image/webp" multiple hidden>
 <p>対応形式：JPG / PNG / WebP（複数選択可）</p>
+<p id="dropStatus" role="status"></p>
 </div>
 
 <div class="ic-controls">
@@ -132,6 +145,11 @@
     <p>JPG・WebPでは画質の数値を下げるほど容量が減る代わりに画質も下がります。80前後が容量と見た目のバランスが良い目安です。PNGは無劣化のため画質は落ちません。</p>
   </div>
 </details>
+<dialog id="previewDialog" class="ic-preview" aria-labelledby="previewTitle">
+<div class="ic-preview__close"><button type="button" class="dads-button" data-size="md" data-type="text" id="previewClose">閉じる</button></div>
+<h2 id="previewTitle" style="margin-top:0">プレビュー</h2>
+<div id="previewBody"></div>
+</dialog>
 <tool-feedback></tool-feedback>
 </main>
 <site-footer></site-footer>
@@ -168,8 +186,14 @@ function render() {
   files.forEach((it, i) => {
     const li = document.createElement('li');
     li.className = 'ic-item';
+    const thumb = document.createElement('button');
+    thumb.type = 'button';
+    thumb.className = 'ic-thumb';
+    thumb.setAttribute('aria-label', it.file.name + ' のプレビューを開く');
     const img = document.createElement('img');
     img.src = it.url; img.alt = '';
+    thumb.appendChild(img);
+    thumb.addEventListener('click', () => openPreview(it));
     const meta = document.createElement('div');
     meta.className = 'ic-meta';
     const name = document.createElement('div');
@@ -187,14 +211,28 @@ function render() {
       sizes.textContent = fmt(it.file.size);
     }
     meta.appendChild(name); meta.appendChild(sizes);
-    li.appendChild(img); li.appendChild(meta);
+    const ren = document.createElement('div');
+    ren.className = 'ic-rename';
+    const renLabel = document.createElement('label');
+    renLabel.textContent = '保存名';
+    const renInput = document.createElement('input');
+    renInput.type = 'text';
+    renInput.value = it.outName ? it.outName.replace(/\.[^.]+$/, '') : it.file.name.replace(/\.[^.]+$/, '') + '-compressed';
+    renInput.setAttribute('aria-label', '保存するファイル名');
+    renInput.addEventListener('input', () => { it.customName = renInput.value.trim(); });
+    if (it.customName) renInput.value = it.customName;
+    const renExt = document.createElement('span');
+    renExt.textContent = it.out ? it.outName.slice(it.outName.lastIndexOf('.')) : extOf(it.file.type);
+    ren.appendChild(renLabel); ren.appendChild(renInput); ren.appendChild(renExt);
+    meta.appendChild(ren);
+    li.appendChild(thumb); li.appendChild(meta);
     if (it.out) {
       const a = document.createElement('a');
       a.className = 'dads-button';
       a.dataset.size = 'md'; a.dataset.type = 'outline';
       a.textContent = 'ダウンロード';
       a.href = it.outUrl;
-      a.download = it.outName;
+      a.download = (it.customName || it.outName.replace(/\.[^.]+$/, '')) + it.outName.slice(it.outName.lastIndexOf('.'));
       li.appendChild(a);
     }
     const rm = document.createElement('button');
@@ -214,6 +252,12 @@ function render() {
   });
   runBtn.disabled = files.length === 0;
   document.getElementById('clearBtn').disabled = files.length === 0;
+  const has = files.length > 0;
+  drop.classList.toggle('has-files', has);
+  document.getElementById('pickBtn').textContent = has ? '画像を追加する' : '画像を選ぶ';
+  document.getElementById('dropStatus').textContent = has
+    ? files.length + '枚の画像が選択されています（合計 ' + fmt(files.reduce((s, it) => s + it.file.size, 0)) + '）'
+    : '';
 }
 const input = document.getElementById('fileInput');
 input.addEventListener('change', () => { addFiles(input.files); input.value = ''; });
@@ -255,6 +299,25 @@ async function compressOne(it, quality, formatSel) {
   it.outUrl = URL.createObjectURL(blob);
   const base = it.file.name.replace(/\.[^.]+$/, '');
   it.outName = base + '-compressed' + extOf(outType);
+}
+const previewDialog = document.getElementById('previewDialog');
+document.getElementById('previewClose').addEventListener('click', () => previewDialog.close());
+previewDialog.addEventListener('click', (e) => { if (e.target === previewDialog) previewDialog.close(); });
+function openPreview(it) {
+  const body = document.getElementById('previewBody');
+  body.innerHTML = '';
+  const mk = (src, caption) => {
+    const fig = document.createElement('figure');
+    const cap = document.createElement('figcaption');
+    cap.textContent = caption;
+    const im = document.createElement('img');
+    im.src = src; im.alt = caption;
+    fig.appendChild(cap); fig.appendChild(im);
+    return fig;
+  };
+  body.appendChild(mk(it.url, '圧縮前（' + fmt(it.file.size) + '）'));
+  if (it.out) body.appendChild(mk(it.outUrl, '圧縮後（' + fmt(it.out.size) + '）'));
+  previewDialog.showModal();
 }
 runBtn.addEventListener('click', async () => {
   const quality = parseInt(qEl.value, 10) / 100;
