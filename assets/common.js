@@ -10,6 +10,7 @@ const SITE_NAME = 'ツール詰め合わせ';
 const NAV_MAIN = [
   { href: '/', label: 'トップ' },
   { href: '/image-compress', label: '画像圧縮' },
+  { href: '/audio-editor', label: '音声加工' },
 ];
 /* サブナビ: サイト情報系（ドロワーでは下部に寄せる） */
 const NAV_SUB = [

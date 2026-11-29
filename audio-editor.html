@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>音声ミニ加工｜無音カット・ノイズ軽減・音量揃え（無料・登録不要） - ツール詰め合わせ</title>
+<meta name="description" content="録音や音声ファイルをブラウザの中で加工。無音カット、簡易ノイズ軽減、音量の正規化、WAV書き出し。音声はサーバーに送信されず、端末の外に出ません。無料・登録不要。">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/dads/global.css">
+<link rel="stylesheet" href="/assets/site.css">
+<link rel="stylesheet" href="/assets/dads/components/hamburger-menu-button/hamburger-menu-button.css">
+<link rel="stylesheet" href="/assets/dads/components/drawer/drawer.css">
+<link rel="stylesheet" href="/assets/dads/components/button/button.css">
+<link rel="stylesheet" href="/assets/dads/components/accordion/accordion.css">
+<link rel="stylesheet" href="/assets/dads/components/link/link.css">
+<script src="/assets/common.js" defer></script>
+<style>
+.au-drop { border: 2px dashed var(--color-neutral-solid-gray-400, #999); border-radius: 0.75rem; padding: 1.25rem; text-align: center; }
+.au-drop.is-over { border-color: var(--color-primitive-blue-900); background: var(--color-primitive-blue-50); }
+.au-drop.has-file { border-color: var(--color-primitive-blue-900); border-style: solid; background: var(--color-primitive-blue-50); }
+.au-row { display: flex; gap: 0.75rem; flex-wrap: wrap; align-items: center; margin: 0.75rem 0; }
+.au-opt { border: 1px solid var(--color-neutral-solid-gray-300, #c8c8c8); border-radius: 0.5rem; padding: 0.75rem 1rem; margin: 0.5rem 0; }
+.au-opt label { font-weight: 700; }
+.au-opt input[type="range"] { accent-color: var(--color-primitive-blue-900); }
+.au-opt .au-sub { margin: 0.5rem 0 0 1.75rem; }
+#wave { width: 100%; height: 96px; display: block; background: var(--color-primitive-blue-50); border-radius: 0.5rem; }
+.au-rename { display: flex; align-items: center; gap: 0.25rem; flex-wrap: wrap; }
+.au-rename input { flex: 1; min-width: 8rem; padding: 0.3rem 0.5rem; border: 1px solid var(--color-neutral-solid-gray-500, #7a7a7a); border-radius: 0.375rem; font: inherit; }
+#recTime { font-weight: 700; color: var(--color-semantic-error, #b02a2a); }
+</style>
+</head>
+<body>
+<site-header></site-header>
+<main>
+<h1 style="view-transition-name: vt-audio-editor">音声ミニ加工</h1>
+<p>録音した声や音声ファイルを、ブラウザの中でサクッと加工できます。無音カット、簡易ノイズ軽減、音量揃えをして、WAVで書き出します。音声がサーバーに送信されることはなく、端末の外に出ません。</p>
+
+<div class="au-drop" id="drop">
+<p>ここに音声ファイルをドラッグ＆ドロップ、または</p>
+<div class="au-row" style="justify-content:center">
+<button type="button" class="dads-button" data-size="md" data-type="outline" id="pickBtn">音声ファイルを選ぶ</button>
+<button type="button" class="dads-button" data-size="md" data-type="outline" id="recBtn">● 録音する</button>
+</div>
+<input type="file" id="fileInput" accept="audio/*" hidden>
+<p>対応形式：MP3 / WAV / M4A / WebM など、ブラウザが再生できる音声 <span style="white-space:nowrap">（出力はWAV）</span></p>
+<p id="fileStatus" role="status"></p>
+<p id="recTime" role="status"></p>
+</div>
+
+<div id="editor" hidden>
+<h2>元の音声</h2>
+<canvas id="wave" width="800" height="96" aria-label="音声の波形"></canvas>
+<div class="au-row">
+<button type="button" class="dads-button" data-size="md" data-type="outline" id="playSrcBtn">▶ 元を再生</button>
+<span id="srcInfo"></span>
+</div>
+
+<h2>加工の内容</h2>
+<div class="au-opt">
+<label><input type="checkbox" id="optSilence" checked> 無音カット（前後の無音と、長い無音を詰める）</label>
+<div class="au-sub">
+無音の判定: <span id="silVal">-40</span> dB
+<input type="range" id="silThresh" min="-60" max="-20" step="2" value="-40">
+／ これより長い無音を詰める: <span id="silDurVal">0.5</span> 秒
+<input type="range" id="silDur" min="0.3" max="2" step="0.1" value="0.5">
+</div>
+</div>
+<div class="au-opt">
+<label><input type="checkbox" id="optNoise" checked> 簡易ノイズ軽減（小さな音を抑えるゲート＋低い音のカット）</label>
+<div class="au-sub">
+ゲートの判定: <span id="gateVal">-45</span> dB
+<input type="range" id="gateThresh" min="-60" max="-20" step="2" value="-45">
+</div>
+</div>
+<div class="au-opt">
+<label><input type="checkbox" id="optNorm" checked> 音量を揃える（最大音量を -1 dB に正規化）</label>
+</div>
+
+<div class="au-row">
+<button type="button" class="dads-button" data-size="md" data-type="solid-fill" id="runBtn">加工する</button>
+</div>
+
+<div id="result" hidden>
+<h2>加工後</h2>
+<canvas id="waveOut" width="800" height="96" aria-label="加工後の波形" style="width:100%;height:96px;display:block;background:var(--color-primitive-blue-50);border-radius:0.5rem"></canvas>
+<div class="au-row">
+<button type="button" class="dads-button" data-size="md" data-type="outline" id="playOutBtn">▶ 加工後を再生</button>
+<span id="outInfo"></span>
+</div>
+<div class="au-row">
+<div class="au-rename" style="flex:1">
+<label for="outName">保存名</label>
+<input type="text" id="outName" size="10" aria-label="保存するファイル名">
+<span>.wav</span>
+</div>
+<a class="dads-button" data-size="md" data-type="solid-fill" id="dlBtn" href="#">ダウンロード</a>
+</div>
+</div>
+</div>
+
+<h2>このツールでできること</h2>
+<p>ボイスメモや録音データの「最初と最後の無音が長い」「声が小さい」「サーというノイズが気になる」といった、ちょっとした困りごとをその場で直せます。録音ボタンからその場で声を録って加工することもできます。すべての処理はお使いのブラウザの中で行われ、音声がインターネット上に送信されることはありません。出力形式はWAV（無劣化）です。</p>
+
+<h2>使い方</h2>
+<ol>
+<li>音声ファイルを選ぶか、「録音する」から声を録る</li>
+<li>波形と長さが表示されたら、加工の内容にチェックを入れる（迷ったら全部入りでOK）</li>
+<li>「加工する」を押す</li>
+<li>加工後の音声を再生して確認し、名前を付けてダウンロードする</li>
+</ol>
+
+<h2>よくある質問</h2>
+<details class="dads-accordion">
+  <summary id="afaq-1" class="dads-accordion__summary">
+    <span class="dads-accordion__icon"><svg class="dads-accordion__icon-svg" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.3 7.3L12 16L20.7 7.3" fill="none" stroke="currentcolor" stroke-width="2"/></svg></span>
+    <h3>音声がサーバーに送られることはありますか？</h3>
+  </summary>
+  <div class="dads-accordion__content"><p>ありません。録音・読み込み・加工のすべてがブラウザの中で処理され、音声が端末の外に出ることはありません。</p></div>
+</details>
+<details class="dads-accordion">
+  <summary id="afaq-2" class="dads-accordion__summary">
+    <span class="dads-accordion__icon"><svg class="dads-accordion__icon-svg" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.3 7.3L12 16L20.7 7.3" fill="none" stroke="currentcolor" stroke-width="2"/></svg></span>
+    <h3>ノイズ軽減でノイズは完全に消えますか？</h3>
+  </summary>
+  <div class="dads-accordion__content"><p>簡易版のため、完全には消えません。小さな音（無音部分のサーという音など）を抑えるゲート処理と、低い音（ゴーという響きや振動音）を弱める処理の組み合わせです。声と同じ大きさで鳴っているノイズは、専用ソフトでも分離が難しい部類です。</p></div>
+</details>
+<details class="dads-accordion">
+  <summary id="afaq-3" class="dads-accordion__summary">
+    <span class="dads-accordion__icon"><svg class="dads-accordion__icon-svg" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.3 7.3L12 16L20.7 7.3" fill="none" stroke="currentcolor" stroke-width="2"/></svg></span>
+    <h3>無音カットで声まで消えてしまいました</h3>
+  </summary>
+  <div class="dads-accordion__content"><p>「無音の判定」の数値を下げてみてください（例：-40 → -50）。数値が小さいほど、小さな声を無音と判定しにくくなります。逆に無音が残る場合は、数値を上げてください。</p></div>
+</details>
+<details class="dads-accordion">
+  <summary id="afaq-4" class="dads-accordion__summary">
+    <span class="dads-accordion__icon"><svg class="dads-accordion__icon-svg" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.3 7.3L12 16L20.7 7.3" fill="none" stroke="currentcolor" stroke-width="2"/></svg></span>
+    <h3>出力がWAVだけなのはなぜですか？</h3>
+  </summary>
+  <div class="dads-accordion__content"><p>WAVは無劣化で、ブラウザの標準機能だけで書き出せるためです。MP3で必要な場合は、WAVを他の変換ツールで変換してください（今後の対応候補です）。</p></div>
+</details>
+
+<tool-feedback></tool-feedback>
+</main>
+<site-footer></site-footer>
+<script>
+let actx = null;
+let srcBuffer = null, srcName = 'audio';
+let outBlob = null, outUrl = null;
+let playing = null;
+
+function ac() { if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)(); return actx; }
+function fmtBytes(n) {
+  if (n >= 1024 * 1024) return (n / 1024 / 1024).toFixed(2) + ' MB';
+  if (n >= 1024) return (n / 1024).toFixed(1) + ' KB';
+  return n + ' B';
+}
+function fmtSec(s) { return s.toFixed(1) + ' 秒'; }
+function dbOf(v) { return 20 * Math.log10(Math.max(v, 1e-8)); }
+
+async function loadAudio(data, name) {
+  ToolProgress.show('音声を読み込んでいます…');
+  try {
+    const buf = await ac().decodeAudioData(data.slice(0));
+    srcBuffer = buf;
+    srcName = (name || 'audio').replace(/\.[^.]+$/, '');
+    document.getElementById('outName').value = srcName + '-edited';
+    document.getElementById('editor').hidden = false;
+    document.getElementById('result').hidden = true;
+    document.getElementById('srcInfo').textContent = fmtSec(buf.duration) + ' / ' + buf.numberOfChannels + 'ch / ' + buf.sampleRate + ' Hz';
+    document.getElementById('fileStatus').textContent = '読み込みました：' + name;
+    document.getElementById('drop').classList.add('has-file');
+    drawWave(document.getElementById('wave'), buf);
+  } catch (e) {
+    window.reportToolError && window.reportToolError('decode: ' + (e.message || e));
+    alert('この音声は読み込めませんでした。ブラウザが再生できる形式（MP3/WAV/M4A/WebMなど）をお試しください。');
+  } finally { ToolProgress.hide(); }
+}
+
+function drawWave(canvas, buf) {
+  const ctx = canvas.getContext('2d');
+  const w = canvas.width, h = canvas.height;
+  ctx.clearRect(0, 0, w, h);
+  ctx.fillStyle = '#4B5D2A';
+  const data = buf.getChannelData(0);
+  const step = Math.max(1, Math.floor(data.length / w));
+  for (let x = 0; x < w; x++) {
+    let min = 1, max = -1;
+    const start = x * step;
+    for (let i = 0; i < step; i += Math.max(1, Math.floor(step / 32))) {
+      const v = data[start + i] || 0;
+      if (v < min) min = v;
+      if (v > max) max = v;
+    }
+    const y1 = (1 - max) * h / 2, y2 = (1 - min) * h / 2;
+    ctx.fillRect(x, y1, 1, Math.max(1, y2 - y1));
+  }
+}
+
+function playBuffer(buf, btn) {
+  if (playing) { playing.src.stop(); playing = null; document.querySelectorAll('[id^="play"]').forEach(b => b.textContent = b.dataset.label || b.textContent); return; }
+  const src = ac().createBufferSource();
+  src.buffer = buf;
+  src.connect(ac().destination);
+  src.start();
+  playing = { src, btn };
+  if (!btn.dataset.label) btn.dataset.label = btn.textContent;
+  btn.textContent = '■ 停止';
+  src.onended = () => { if (playing && playing.src === src) { playing = null; btn.textContent = btn.dataset.label; } };
+}
+document.getElementById('playSrcBtn').addEventListener('click', (e) => { if (srcBuffer) playBuffer(srcBuffer, e.currentTarget); });
+
+/* 入力: ファイル */
+const input = document.getElementById('fileInput');
+document.getElementById('pickBtn').addEventListener('click', () => input.click());
+input.addEventListener('change', async () => {
+  const f = input.files[0];
+  input.value = '';
+  if (f) loadAudio(await f.arrayBuffer(), f.name);
+});
+const drop = document.getElementById('drop');
+['dragover', 'dragenter'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add('is-over'); }));
+['dragleave', 'drop'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove('is-over'); }));
+drop.addEventListener('drop', async (e) => {
+  const f = e.dataTransfer.files[0];
+  if (f) loadAudio(await f.arrayBuffer(), f.name);
+});
+
+/* 入力: 録音 */
+let recorder = null, recChunks = [], recTimer = null, recStart = 0;
+const recBtn = document.getElementById('recBtn');
+recBtn.addEventListener('click', async () => {
+  if (recorder && recorder.state === 'recording') { recorder.stop(); return; }
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    recChunks = [];
+    recorder = new MediaRecorder(stream);
+    recorder.ondataavailable = (e) => { if (e.data.size) recChunks.push(e.data); };
+    recorder.onstop = async () => {
+      stream.getTracks().forEach(tr => tr.stop());
+      clearInterval(recTimer);
+      document.getElementById('recTime').textContent = '';
+      recBtn.textContent = '● 録音する';
+      const blob = new Blob(recChunks, { type: recorder.mimeType || 'audio/webm' });
+      loadAudio(await blob.arrayBuffer(), '録音 ' + new Date().toLocaleString('ja-JP'));
+    };
+    recorder.start();
+    recStart = Date.now();
+    recBtn.textContent = '■ 録音を止める';
+    recTimer = setInterval(() => {
+      const s = Math.floor((Date.now() - recStart) / 1000);
+      document.getElementById('recTime').textContent = '録音中… ' + Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+    }, 250);
+  } catch (e) {
+    window.reportToolError && window.reportToolError('mic: ' + (e.message || e));
+    alert('マイクを使えませんでした。ブラウザのマイク許可をご確認ください。');
+  }
+});
+
+/* スライダー表示 */
+const bind = (id, valId, fmt) => {
+  const el = document.getElementById(id);
+  const out = document.getElementById(valId);
+  el.addEventListener('input', () => out.textContent = fmt(el.value));
+  out.textContent = fmt(el.value);
+};
+bind('silThresh', 'silVal', v => v);
+bind('silDur', 'silDurVal', v => parseFloat(v).toFixed(1));
+bind('gateThresh', 'gateVal', v => v);
+
+/* 加工 */
+function cutSilence(buf, threshDb, minSilSec, padSec) {
+  const sr = buf.sampleRate, ch = buf.numberOfChannels;
+  const frame = Math.floor(sr * 0.01);
+  const nFrames = Math.floor(buf.length / frame);
+  const mono = new Float32Array(buf.length);
+  for (let c = 0; c < ch; c++) { const d = buf.getChannelData(c); for (let i = 0; i < buf.length; i++) mono[i] += d[i] / ch; }
+  const voiced = new Uint8Array(nFrames);
+  for (let f = 0; f < nFrames; f++) {
+    let sum = 0;
+    for (let i = 0; i < frame; i++) { const v = mono[f * frame + i]; sum += v * v; }
+    voiced[f] = dbOf(Math.sqrt(sum / frame)) >= threshDb ? 1 : 0;
+  }
+  const minSilFrames = Math.floor(minSilSec * 100);
+  const segs = [];
+  let start = -1, silRun = 0;
+  for (let f = 0; f <= nFrames; f++) {
+    const v = f < nFrames ? voiced[f] : 0;
+    if (v) { if (start < 0) start = f; silRun = 0; }
+    else if (start >= 0) {
+      silRun++;
+      if (silRun >= minSilFrames) { segs.push([start, f - silRun + 1]); start = -1; silRun = 0; }
+    }
+  }
+  if (start >= 0) segs.push([start, nFrames]);
+  if (!segs.length) return buf;
+  const pad = Math.floor(padSec * sr);
+  let total = 0;
+  const ranges = segs.map(([a, b]) => {
+    const s = Math.max(0, a * frame - pad), e = Math.min(buf.length, b * frame + pad);
+    total += e - s;
+    return [s, e];
+  });
+  const out = ac().createBuffer(ch, total, sr);
+  let off = 0;
+  for (const [s, e] of ranges) {
+    for (let c = 0; c < ch; c++) out.getChannelData(c).set(buf.getChannelData(c).subarray(s, e), off);
+    off += e - s;
+  }
+  return out;
+}
+
+async function applyGateAndFilter(buf, gateDb) {
+  const sr = buf.sampleRate;
+  const off = new OfflineAudioContext(buf.numberOfChannels, buf.length, sr);
+  const src = off.createBufferSource(); src.buffer = buf;
+  const hp = off.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 80;
+  src.connect(hp); hp.connect(off.destination);
+  src.start();
+  const rendered = await off.startRendering();
+  const thresh = Math.pow(10, gateDb / 20);
+  const attack = Math.floor(sr * 0.005), release = Math.floor(sr * 0.05);
+  for (let c = 0; c < rendered.numberOfChannels; c++) {
+    const d = rendered.getChannelData(c);
+    let gain = 0;
+    for (let i = 0; i < d.length; i++) {
+      const target = Math.abs(d[i]) >= thresh ? 1 : 0;
+      if (target > gain) gain = Math.min(1, gain + 1 / attack);
+      else gain = Math.max(0, gain - 1 / release);
+      d[i] *= gain;
+    }
+  }
+  return rendered;
+}
+
+function normalize(buf) {
+  let peak = 0;
+  for (let c = 0; c < buf.numberOfChannels; c++) {
+    const d = buf.getChannelData(c);
+    for (let i = 0; i < d.length; i++) { const a = Math.abs(d[i]); if (a > peak) peak = a; }
+  }
+  if (peak <= 0) return buf;
+  const g = Math.pow(10, -1 / 20) / peak;
+  if (Math.abs(g - 1) < 0.01) return buf;
+  const out = ac().createBuffer(buf.numberOfChannels, buf.length, buf.sampleRate);
+  for (let c = 0; c < buf.numberOfChannels; c++) {
+    const d = buf.getChannelData(c), o = out.getChannelData(c);
+    for (let i = 0; i < d.length; i++) o[i] = d[i] * g;
+  }
+  return out;
+}
+
+function encodeWav(buf) {
+  const ch = Math.min(2, buf.numberOfChannels), sr = buf.sampleRate, len = buf.length;
+  const bytes = 44 + len * ch * 2;
+  const ab = new ArrayBuffer(bytes), v = new DataView(ab);
+  const ws = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
+  ws(0, 'RIFF'); v.setUint32(4, bytes - 8, true); ws(8, 'WAVEfmt ');
+  v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, ch, true);
+  v.setUint32(24, sr, true); v.setUint32(28, sr * ch * 2, true); v.setUint16(32, ch * 2, true); v.setUint16(34, 16, true);
+  ws(36, 'data'); v.setUint32(40, len * ch * 2, true);
+  const chans = [];
+  for (let c = 0; c < ch; c++) chans.push(buf.getChannelData(c));
+  let o = 44;
+  for (let i = 0; i < len; i++) {
+    for (let c = 0; c < ch; c++) {
+      const s = Math.max(-1, Math.min(1, chans[c][i]));
+      v.setInt16(o, s < 0 ? s * 0x8000 : s * 0x7FFF, true);
+      o += 2;
+    }
+  }
+  return new Blob([ab], { type: 'audio/wav' });
+}
+
+let outBuffer = null;
+document.getElementById('runBtn').addEventListener('click', async () => {
+  if (!srcBuffer) return;
+  ToolProgress.show('加工しています…');
+  ToolProgress.set(null);
+  try {
+    let buf = srcBuffer;
+    if (document.getElementById('optSilence').checked) {
+      buf = cutSilence(buf, parseFloat(document.getElementById('silThresh').value), parseFloat(document.getElementById('silDur').value), 0.1);
+    }
+    if (document.getElementById('optNoise').checked) {
+      buf = await applyGateAndFilter(buf, parseFloat(document.getElementById('gateThresh').value));
+    }
+    if (document.getElementById('optNorm').checked) {
+      buf = normalize(buf);
+    }
+    outBuffer = buf;
+    if (outUrl) URL.revokeObjectURL(outUrl);
+    outBlob = encodeWav(buf);
+    outUrl = URL.createObjectURL(outBlob);
+    const dl = document.getElementById('dlBtn');
+    dl.href = outUrl;
+    dl.setAttribute('download', (document.getElementById('outName').value.trim() || 'audio-edited') + '.wav');
+    document.getElementById('outInfo').textContent = fmtSec(buf.duration) + ' / ' + fmtBytes(outBlob.size) + '（元: ' + fmtSec(srcBuffer.duration) + '）';
+    document.getElementById('result').hidden = false;
+    drawWave(document.getElementById('waveOut'), buf);
+  } catch (e) {
+    window.reportToolError && window.reportToolError('process: ' + (e.message || e));
+    alert('加工に失敗しました。条件を変えてお試しください。');
+  } finally { ToolProgress.hide(); }
+});
+document.getElementById('outName').addEventListener('input', (e) => {
+  if (outUrl) document.getElementById('dlBtn').setAttribute('download', (e.target.value.trim() || 'audio-edited') + '.wav');
+});
+document.getElementById('playOutBtn').addEventListener('click', (e) => { if (outBuffer) playBuffer(outBuffer, e.currentTarget); });
+</script>
+</body>
+</html>
