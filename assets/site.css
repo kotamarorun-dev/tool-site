@@ -253,3 +253,18 @@ body {
 .tool-tile__name { display: block; font-size: 1.25rem; font-weight: 800; line-height: 1.3; }
 .tool-tile__desc { display: block; margin-top: 0.25rem; font-size: 0.875rem; color: var(--color-neutral-solid-gray-700, #4d4d4d); }
 @media (max-width: 480px) { .tool-tiles { grid-template-columns: 1fr; } }
+
+/* ===== 共通アセット: 押下アニメーション =====
+   .anim-press を付けた要素は、押した瞬間に少し沈む＋色が深まる。
+   ページ遷移（View Transitions）のフェードと馴染むよう、短く滑らかに。 */
+.anim-press {
+  transition: transform 0.16s ease, background-color 0.16s ease, box-shadow 0.16s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.anim-press:active { transform: scale(0.965); }
+.tool-tile { transition: transform 0.16s ease, background-color 0.16s ease, box-shadow 0.16s ease; -webkit-tap-highlight-color: transparent; }
+.tool-tile:active { transform: scale(0.965); background: var(--color-primitive-blue-100, #EEF2DF); box-shadow: 0 1px 4px rgba(0,0,0,0.12) inset; }
+@media (prefers-reduced-motion: reduce) {
+  .anim-press, .tool-tile { transition: none; }
+  .anim-press:active, .tool-tile:active { transform: none; }
+}
