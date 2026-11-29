@@ -273,3 +273,20 @@ body {
 main { max-width: 60rem; margin-inline: auto; padding-inline: 1rem; }
 /* ヘッダー描画前の高さ確保（CLS対策） */
 site-header { display: block; min-height: 3.75rem; }
+
+/* ===== 共通アセット: アコーディオン開閉アニメーション =====
+   DADSアコーディオン（details/summary）に、開閉時のふわりとした動きを足す。
+   ::details-content を使う方式のため、未対応ブラウザでは即時開閉（現行動作）になる。 */
+.dads-accordion { interpolate-size: allow-keywords; }
+.dads-accordion::details-content {
+  opacity: 0;
+  height: 0;
+  overflow: hidden;
+  transition: opacity 0.25s ease, height 0.25s ease;
+}
+.dads-accordion[open]::details-content { opacity: 1; height: auto; }
+.dads-accordion .dads-accordion__icon { transition: transform 0.25s ease; }
+@media (prefers-reduced-motion: reduce) {
+  .dads-accordion::details-content,
+  .dads-accordion .dads-accordion__icon { transition: none; }
+}
