@@ -24,7 +24,8 @@
 .ic-controls { display: flex; gap: 1.25rem; flex-wrap: wrap; align-items: end; margin: 1rem 0; }
 .ic-controls label { font-weight: 700; display: block; margin-bottom: 0.25rem; }
 .ic-list { list-style: none; padding: 0; margin: 1rem 0; display: grid; gap: 0.75rem; }
-.ic-item { display: flex; gap: 0.75rem; align-items: center; border: 1px solid var(--color-neutral-solid-gray-300, #c8c8c8); border-radius: 0.5rem; padding: 0.5rem 0.75rem; }
+.ic-item { display: flex; gap: 0.75rem; align-items: center; border: 1px solid var(--color-neutral-solid-gray-300, #c8c8c8); border-radius: 0.5rem; padding: 0.5rem 0.75rem; min-width: 0; }
+.ic-list > li { min-width: 0; }
 .ic-item img { width: 56px; height: 56px; object-fit: cover; border-radius: 0.25rem; }
 .ic-item .ic-meta { flex: 1; min-width: 0; }
 .ic-item .ic-name { font-weight: 700; word-break: break-all; }
@@ -32,7 +33,7 @@
 .ic-grew { color: var(--color-semantic-error, #b02a2a); font-weight: 700; }
 .ic-thumb { padding: 0; border: 0; background: none; cursor: pointer; flex-shrink: 0; }
 .ic-thumb img { display: block; }
-.ic-rename { display: flex; align-items: center; gap: 0.25rem; margin-top: 0.25rem; font-size: 0.875rem; }
+.ic-rename { display: flex; align-items: center; gap: 0.25rem; margin-top: 0.25rem; font-size: 0.875rem; flex-wrap: wrap; }
 .ic-rename input { flex: 1; min-width: 0; padding: 0.3rem 0.5rem; border: 1px solid var(--color-neutral-solid-gray-500, #7a7a7a); border-radius: 0.375rem; font: inherit; }
 .ic-preview { box-sizing: border-box; border: 0; border-radius: 0.75rem; padding: 1rem; width: min(44rem, 94vw); max-width: 94vw; }
 .ic-preview::backdrop { background: rgba(0,0,0,0.5); }
@@ -219,6 +220,7 @@ function render() {
     renLabel.textContent = '保存名';
     const renInput = document.createElement('input');
     renInput.type = 'text';
+    renInput.size = 10;
     renInput.value = it.outName ? it.outName.replace(/\.[^.]+$/, '') : it.file.name.replace(/\.[^.]+$/, '') + '-compressed';
     renInput.setAttribute('aria-label', '保存するファイル名');
     renInput.addEventListener('input', () => { it.customName = renInput.value.trim(); });
