@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>画像圧縮｜JPG・PNG・WebPをまとめて圧縮（無料・登録不要） - ツール詰め合わせ</title>
+<meta name="description" content="JPG・PNG・WebP画像をブラウザの中で一括圧縮。ファイルはサーバーに送信されず、端末の外に出ません。無料・登録不要・スマホ対応。">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/dads/global.css">
+<link rel="stylesheet" href="/assets/site.css">
+<link rel="stylesheet" href="/assets/dads/components/hamburger-menu-button/hamburger-menu-button.css">
+<link rel="stylesheet" href="/assets/dads/components/drawer/drawer.css">
+<link rel="stylesheet" href="/assets/dads/components/button/button.css">
+<link rel="stylesheet" href="/assets/dads/components/file-upload/file-upload.css">
+<link rel="stylesheet" href="/assets/dads/components/select/select.css">
+<link rel="stylesheet" href="/assets/dads/components/link/link.css">
+<script src="/assets/common.js" defer></script>
+<style>
+.ic-drop { border: 2px dashed var(--color-neutral-solid-gray-400, #999); border-radius: 0.75rem; padding: 1.25rem; text-align: center; }
+.ic-drop.is-over { border-color: var(--color-primitive-blue-900); background: var(--color-primitive-blue-50); }
+.ic-controls { display: flex; gap: 1.25rem; flex-wrap: wrap; align-items: end; margin: 1rem 0; }
+.ic-controls label { font-weight: 700; display: block; margin-bottom: 0.25rem; }
+.ic-list { list-style: none; padding: 0; margin: 1rem 0; display: grid; gap: 0.75rem; }
+.ic-item { display: flex; gap: 0.75rem; align-items: center; border: 1px solid var(--color-neutral-solid-gray-300, #c8c8c8); border-radius: 0.5rem; padding: 0.5rem 0.75rem; }
+.ic-item img { width: 56px; height: 56px; object-fit: cover; border-radius: 0.25rem; }
+.ic-item .ic-meta { flex: 1; min-width: 0; }
+.ic-item .ic-name { font-weight: 700; word-break: break-all; }
+.ic-reduced { color: var(--color-primitive-blue-1000); font-weight: 700; }
+.ic-grew { color: var(--color-semantic-error, #b02a2a); font-weight: 700; }
+</style>
+</head>
+<body>
+<site-header></site-header>
+<main>
+<h1>画像圧縮</h1>
+<p>JPG・PNG・WebPの画像を、ブラウザの中でまとめて圧縮します。ファイルがサーバーに送信されることはなく、端末の外に出ません。</p>
+
+<div class="ic-drop" id="drop">
+<p>ここに画像をドラッグ＆ドロップ、または</p>
+<label class="dads-button" data-size="md" data-type="solid-fill" for="fileInput" style="cursor:pointer">画像を選ぶ</label>
+<input type="file" id="fileInput" accept="image/jpeg,image/png,image/webp" multiple hidden>
+<p>対応形式：JPG / PNG / WebP（複数選択可）</p>
+</div>
+
+<div class="ic-controls">
+<div>
+<label for="quality">画質（圧縮の強さ）: <span id="qVal">80</span></label>
+<input type="range" id="quality" min="10" max="100" step="5" value="80">
+</div>
+<div>
+<label for="format">出力形式</label>
+<select id="format" class="dads-select">
+<option value="keep">元の形式のまま</option>
+<option value="image/jpeg">JPGにする</option>
+<option value="image/webp">WebPにする</option>
+<option value="image/png">PNGにする</option>
+</select>
+</div>
+<div>
+<button type="button" class="dads-button" data-size="md" data-type="solid-fill" id="runBtn" disabled>圧縮する</button>
+</div>
+</div>
+
+<ul class="ic-list" id="list"></ul>
+
+<h2>このツールでできること</h2>
+<p>写真やスクリーンショットなど、複数の画像ファイルの容量を一度に小さくできます。画質（圧縮の強さ）をスライダーで調整でき、圧縮前後のファイルサイズと削減率がその場で確認できます。SNSやフリマアプリへの投稿、応募フォームの容量制限（5MB以下など）で困ったときに、その場で対処できます。</p>
+<p>すべての処理はお使いのブラウザの中で行われます。画像がインターネット上に送信されることはありません。</p>
+
+<h2>使い方</h2>
+<ol>
+<li>「画像を選ぶ」から圧縮したい画像を選ぶ（ドラッグ＆ドロップでも追加できます）</li>
+<li>画質と出力形式を選ぶ（迷ったら画質80・元の形式のまま）</li>
+<li>「圧縮する」を押す</li>
+<li>各画像の「ダウンロード」から保存する</li>
+</ol>
+
+<h2>よくある質問</h2>
+<h3>画像がサーバーに送られることはありますか？</h3>
+<p>ありません。圧縮はすべてブラウザの中で処理され、ファイルが端末の外に出ることはありません。</p>
+<h3>PNGを圧縮しても小さくなりません</h3>
+<p>PNGは形式の性質上、画質スライダーが効きません。大きく減らしたい場合は、出力形式をJPGまたはWebPに変えてみてください（写真はJPG、イラストやロゴはWebPが向いています）。</p>
+<h3>圧縮したら画質は落ちますか？</h3>
+<p>JPG・WebPでは画質の数値を下げるほど容量が減る代わりに画質も下がります。80前後が容量と見た目のバランスが良い目安です。PNGは無劣化のため画質は落ちません。</p>
+
+<tool-feedback></tool-feedback>
+</main>
+<site-footer></site-footer>
+<script>
+const files = [];
+const listEl = document.getElementById('list');
+const runBtn = document.getElementById('runBtn');
+const qEl = document.getElementById('quality');
+const qVal = document.getElementById('qVal');
+qEl.addEventListener('input', () => qVal.textContent = qEl.value);
+
+function fmt(n) {
+  if (n >= 1024 * 1024) return (n / 1024 / 1024).toFixed(2) + ' MB';
+  if (n >= 1024) return (n / 1024).toFixed(1) + ' KB';
+  return n + ' B';
+}
+function addFiles(fl) {
+  for (const f of fl) {
+    if (!/^image\/(jpeg|png|webp)$/.test(f.type)) continue;
+    files.push({ file: f, url: URL.createObjectURL(f), out: null });
+  }
+  render();
+}
+function render() {
+  listEl.innerHTML = '';
+  files.forEach((it, i) => {
+    const li = document.createElement('li');
+    li.className = 'ic-item';
+    const img = document.createElement('img');
+    img.src = it.url; img.alt = '';
+    const meta = document.createElement('div');
+    meta.className = 'ic-meta';
+    const name = document.createElement('div');
+    name.className = 'ic-name';
+    name.textContent = it.file.name;
+    const sizes = document.createElement('div');
+    if (it.out) {
+      const pct = Math.round((1 - it.out.size / it.file.size) * 100);
+      sizes.innerHTML = fmt(it.file.size) + ' → <strong>' + fmt(it.out.size) + '</strong> ';
+      const span = document.createElement('span');
+      if (pct > 0) { span.className = 'ic-reduced'; span.textContent = '（' + pct + '%削減）'; }
+      else { span.className = 'ic-grew'; span.textContent = '（元より大きくなりました）'; }
+      sizes.appendChild(span);
+    } else {
+      sizes.textContent = fmt(it.file.size);
+    }
+    meta.appendChild(name); meta.appendChild(sizes);
+    li.appendChild(img); li.appendChild(meta);
+    if (it.out) {
+      const a = document.createElement('a');
+      a.className = 'dads-button';
+      a.dataset.size = 'md'; a.dataset.type = 'outline';
+      a.textContent = 'ダウンロード';
+      a.href = it.outUrl;
+      a.download = it.outName;
+      li.appendChild(a);
+    }
+    listEl.appendChild(li);
+  });
+  runBtn.disabled = files.length === 0;
+}
+const input = document.getElementById('fileInput');
+input.addEventListener('change', () => { addFiles(input.files); input.value = ''; });
+const drop = document.getElementById('drop');
+['dragover', 'dragenter'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add('is-over'); }));
+['dragleave', 'drop'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove('is-over'); }));
+drop.addEventListener('drop', e => addFiles(e.dataTransfer.files));
+
+function extOf(type) { return type === 'image/png' ? '.png' : type === 'image/webp' ? '.webp' : '.jpg'; }
+async function compressOne(it, quality, formatSel) {
+  const bmp = await createImageBitmap(it.file);
+  const canvas = document.createElement('canvas');
+  canvas.width = bmp.width; canvas.height = bmp.height;
+  const ctx = canvas.getContext('2d');
+  const outType = formatSel === 'keep' ? it.file.type : formatSel;
+  if (outType === 'image/jpeg') { ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, canvas.width, canvas.height); }
+  ctx.drawImage(bmp, 0, 0);
+  bmp.close && bmp.close();
+  const blob = await new Promise(res => canvas.toBlob(res, outType, outType === 'image/png' ? undefined : quality));
+  if (!blob) throw new Error('変換に失敗しました: ' + it.file.name);
+  it.out = blob;
+  it.outUrl = URL.createObjectURL(blob);
+  const base = it.file.name.replace(/\.[^.]+$/, '');
+  it.outName = base + '-compressed' + extOf(outType);
+}
+runBtn.addEventListener('click', async () => {
+  const quality = parseInt(qEl.value, 10) / 100;
+  const formatSel = document.getElementById('format').value;
+  ToolProgress.show('圧縮しています…');
+  let done = 0, failed = 0;
+  for (const it of files) {
+    try { await compressOne(it, quality, formatSel); }
+    catch (e) { failed++; window.reportToolError && window.reportToolError(e.message || '圧縮に失敗'); }
+    done++;
+    ToolProgress.set(done / files.length);
+    render();
+  }
+  ToolProgress.hide();
+  if (failed) alert(failed + '件の画像を圧縮できませんでした。対応形式（JPG/PNG/WebP）かご確認ください。');
+});
+</script>
+</body>
+</html>

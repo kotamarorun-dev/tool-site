@@ -9,6 +9,7 @@ const SITE_NAME = 'ツール詰め合わせ';
 /* メインナビ: トップ＋ツール一覧（ツールはここに追加していく） */
 const NAV_MAIN = [
   { href: '/', label: 'トップ' },
+  { href: '/image-compress', label: '画像圧縮' },
 ];
 /* サブナビ: サイト情報系（ドロワーでは下部に寄せる） */
 const NAV_SUB = [
