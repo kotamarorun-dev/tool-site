@@ -34,10 +34,12 @@
 .ic-thumb img { display: block; }
 .ic-rename { display: flex; align-items: center; gap: 0.25rem; margin-top: 0.25rem; font-size: 0.875rem; }
 .ic-rename input { flex: 1; min-width: 0; padding: 0.3rem 0.5rem; border: 1px solid var(--color-neutral-solid-gray-500, #7a7a7a); border-radius: 0.375rem; font: inherit; }
-.ic-preview { border: 0; border-radius: 0.75rem; padding: 1rem; max-width: 94vw; width: 44rem; }
+.ic-preview { box-sizing: border-box; border: 0; border-radius: 0.75rem; padding: 1rem; width: min(44rem, 94vw); max-width: 94vw; }
 .ic-preview::backdrop { background: rgba(0,0,0,0.5); }
 .ic-preview figure { margin: 0 0 1rem; }
-.ic-preview img { max-width: 100%; max-height: 55vh; display: block; margin-inline: auto; }
+.ic-preview img { max-width: 100%; height: auto; max-height: 55vh; display: block; margin-inline: auto; }
+.ic-preview figcaption { overflow-wrap: anywhere; }
+#previewBody { min-width: 0; }
 .ic-preview figcaption { text-align: center; font-weight: 700; margin-bottom: 0.25rem; }
 .ic-preview__close { display: flex; justify-content: flex-end; }
 </style>
